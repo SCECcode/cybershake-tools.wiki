@@ -90,7 +90,7 @@ The Globus Toolkit reached end-of-life in January 2018, so it's not clear that i
 
 #### rvGAHP
 
-To enable rvGAHP submission for systems which don't support remote authentication using proxies (currently Titan), you should configure rvGAHP on the submission host as described here: <https://github.com/juve/rvgahp>.
+To enable rvGAHP submission for systems which don't support remote authentication using proxies (currently Titan), you should configure rvGAHP on the submission host as described here: <https://github.com/pegasus-isi/rvgahp>.
 
 ### Remote Resource
 
