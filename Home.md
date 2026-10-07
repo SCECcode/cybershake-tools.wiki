@@ -2,7 +2,7 @@ This page provides documentation on the workflow framework that we use to execut
 
 As of 2018, we use shock.usc.edu as our workflow submit host for CyberShake, but this setup could be replicated on any machine.
 
-## Overview
+# Overview
 
 <img width="1152" height="480" alt="Overview of workflow framework" src="https://github.com/user-attachments/assets/675d072f-bf97-42f1-9a66-5afdc77b4155" />
 
@@ -14,15 +14,15 @@ The workflow framework consists of three phases:
 
 We will go into each phase in more detail below.
 
-## Software Dependencies
+# Software Dependencies
 
 Before attempting to create and execute a workflow, the following software dependencies must be satisfied.
 
-### Workflow Submit Host
+## Workflow Submit Host
 
 In addition to Java 1.7+, we require the following software packages on the workflow submission host:
 
-#### Pegasus-WMS
+### Pegasus-WMS
 
 Purpose: We use Pegasus to create our workflow description and plan it for execution with HTCondor. Pegasus also provides a number of other features, such as automatically adding transfer jobs, wrapping jobs in kickstart for runtime statistics, using monitord to populate a database with metrics, and registering output files in a catalog.
 
@@ -30,7 +30,7 @@ How to obtain: You can download the latest version (binaries) from <https://pega
 
 Special installation instructions: Follow the instructions to build from source - it's straightforward. On shock, we install Pegasus into /opt/pegasus, and update the default link to point to our preferred version.
 
-#### HTCondor
+### HTCondor
 
 Purpose: HTCondor performs the actual execution of the workflow. Part of Condor, DAGMan, maintains a queue and keeps track of job dependencies, submitting jobs to the appropriate resource when it's time for them to run.
 
@@ -78,7 +78,7 @@ In condor_config.local, make the following changes:
 - `GRIDMANAGER_MAX_PENDING_SUBMITS_PER_RESOURCE = 20`
 - `GRIDMANAGER_MAX_JOBMANAGERS_PER_RESOURCE = 30`
 
-#### Globus Toolkit
+### Globus Toolkit
 
 Purpose: The Globus Toolkit provides tools for job submission, file transfer, and management of certificates and proxies.
 
@@ -88,29 +88,29 @@ Special installation instructions: Configuration files are located in install_di
 
 The Globus Toolkit reached end-of-life in January 2018, so it's not clear that it will be needed going forward. Currently, it is installed on shock at /usr/local/globus.
 
-#### rvGAHP
+### rvGAHP
 
 To enable rvGAHP submission for systems which don't support remote authentication using proxies (currently Titan), you should configure rvGAHP on the submission host as described here: <https://github.com/pegasus-isi/rvgahp>.
 
-### Remote Resource
+## Remote Resource
 
-#### Pegasus-WMS
+### Pegasus-WMS
 
 On the remote resource, only the Pegasus-worker packages are technically required, but I recommend installing all of Pegasus anyway. This may also require installing Ant. Typically, we install Pegasus to `<CyberShake home>/utils/pegasus`.
 
-#### GRAM submission
+### GRAM submission
 
 To support GRAM submission, the Globus Toolkit (<http://toolkit.globus.org/toolkit/>) needs to be installed on the remote system. It's already installed at Titan and Blue Waters. Since the toolkit reached end-of-life in January 2018, there is some uncertainty as to what we will move to.
 
-#### rvGAHP submission
+### rvGAHP submission
 
 For rvGAHP submission - our approach for systems which do not permit the use of proxies for remote authentication - you should follow the instructions at <https://github.com/juve/rvgahp> to set up rvGAHP correctly.
 
-## shock.usc.edu configuration
+# shock.usc.edu configuration
 
 On shock, the primary directory for managing workflows is the 'runs' directory, /home/scec-02/cybershk/runs. This is where the create/plan/run scripts, the workflow configuration files, the catalogs, and the workflows themselves are located. Note that because of the way the Java paths in the scripts are set up, if you invoke them from a different directory they may not be able to find the DAX generator.
 
-## Create
+# Create
 
 <img width="1152" height="480" alt="Overview of create stage" src="https://github.com/user-attachments/assets/2297ff82-3c7f-4964-80ef-48eae855e217" />
 
@@ -118,13 +118,13 @@ In the creation stage, we invoke a wrapper script which calls the DAX Generator,
 
 At creation, we decide which workflow we want to run -- SGT only, post-processing only, or both ('integrated'). The reason for this option is that often we want to run the SGT and post-processing workflows in different places. For example, we might want to run the SGT workflow on Titan because of the large number of GPUs, and then the post-processing on Blue Waters because of its XE nodes. If you create an integrated workflow, both the SGT and post-processing parts will run on the same machine. (This is because of the way that we've set up the planning scripts; this could be changed in the future if needed).
 
-### Wrapper Scripts
+## Wrapper Scripts
 
 Four wrapper scripts are available, depending on which kind of workflow you are creating.
 
 On shock, all of these wrapper scripts are installed in /home/scec-02/cybershk/runs. Each creates a directory, `<site name>_<workflow type>_dax/run_<run_id>`, where all the workflow files are located for that run.
 
-#### create_sgt_dax.sh
+### create_sgt_dax.sh
 
 **Purpose:** To create the DAX files for an SGT-only workflow.
 
@@ -189,7 +189,7 @@ Usage: ./create_sgt_dax.sh [-h] <-v VELOCITY_MODEL> <-e ERF_ID> <-r RV_ID> <-g S
 
 **Output files:** DAX files (schema is defined here: <https://pegasus.isi.edu/documentation/schemas/dax-3.6/dax-3.6.html>). Specifically, `CyberShake_SGT_<site>.dax`.
 
-#### create_stoch_dax.sh
+### create_stoch_dax.sh
 
 **Purpose:** To create the DAX files for an stochastic-only post-processing workflow.
 
@@ -242,7 +242,7 @@ Usage: ./create_stoch_wf.sh [-h] <-l LF_RUN_ID> <-e ERF_ID> <-r RV_ID> <-f MERGE
 
 **Output files:** DAX files (schema is defined here: <https://pegasus.isi.edu/documentation/schemas/dax-3.6/dax-3.6.html>). Specifically, `CyberShake_Stoch_<site>_top.dax` and `CyberShake_Stoch_<site>_DB_Products.dax`.
 
-#### create_pp_wf.sh
+### create_pp_wf.sh
 
 **Purpose:** To create the DAX files for a deterministic-only post-processing workflow.
 
@@ -338,7 +338,7 @@ Usage: ./create_pp_wf.sh [-h] <-v VELOCITY MODEL> <-e ERF_ID> <-r RV_ID> <-g SGT
 
 **Output files:** DAX files (schema is defined here: <https://pegasus.isi.edu/documentation/schemas/dax-3.6/dax-3.6.html>). Specifically, `CyberShake_<site>.dax`, `CyberShake_<site>_pre.dax`, `CyberShake_<site>_Synth.dax`, `CyberShake_<site>_DB_Products.dax`, and `CyberShake_<site>_post.dax`.
 
-#### create_full_wf.sh
+### create_full_wf.sh
 
 **Purpose:** To create the DAX files for a deterministic-only full (SGT + post-processing) workflow.
 
@@ -464,11 +464,11 @@ usage: CyberShake_PP_DAXGen <runID> <directory>
 
 **Output files:** DAX files (schema is defined here: <https://pegasus.isi.edu/documentation/schemas/dax-3.6/dax-3.6.html>). Specifically, `CyberShake_Integrated_<site>.dax`, `CyberShake_<site>_pre.dax`, `CyberShake_<site>_Synth.dax`, `CyberShake_<site>_DB_Products.dax`, `CyberShake_<site>_post.dax`.
 
-### Sample invocations
+## Sample invocations
 
 Below are sample invocations used for Study 15.4, Study 15.12, and Study 17.3, to demonstrate how the wrapper scripts are commonly used.
 
-#### Study 15.4 (1 Hz deterministic)
+### Study 15.4 (1 Hz deterministic)
 
 SGT workflow:
 
@@ -505,7 +505,7 @@ Integrated workflow:
 - Use non-blocking MD5sum checks in the post-processing workflow
 - Calculate RotD as well as component PSA.
 
-#### Study 15.12 (10 Hz stochastic)
+### Study 15.12 (10 Hz stochastic)
 
 Stoch workflow:
 
@@ -519,7 +519,7 @@ Stoch workflow:
 - Rup Var Scenario ID 6 (G&P 2014, uniform hypocenters)
 - Merge deterministic and stochastic results at 1.0 Hz (argument also needed to DAX generator)
 
-#### Study 17.3 (1 Hz deterministic, different spacing and minimum Vs)
+### Study 17.3 (1 Hz deterministic, different spacing and minimum Vs)
 
 SGT workflow:
 
@@ -583,17 +583,17 @@ Integrated workflow:
 - Calculate RotD as well as component PSA
 - Grid spacing of 0.175 km
 
-### DAX Generator
+## DAX Generator
 
 The DAX Generator consists of multiple complex Java classes. It supports a large number of arguments, enabling the user to select the CyberShake science parameters (site, erf, velocity model, rupture variation scenario id, frequency, spacing, minimum vs cutoff) and the technical parameters (which post-processing code to select, which SGT code, etc.) to perform the run with. Different entry classes support creating just an SGT workflow, just a post-processing (+ data product creation) workflow, or both combined into an integrated workflow.
 
 A detailed overview of the DAX Generator is available here: CyberShake DAX Generator.
 
-## Plan
+# Plan
 
 The next stage of workflow preparation is called 'planning'. In this stage, the DAX generated in the creation step is converted into Condor-formatted DAG files. As part of this process, the job and file names in the DAX are converted into specific paths in the DAG. Additionally, Pegasus wraps all executables in kickstart, which gathers runtime information on the job, and also adds other jobs such as registration, directory creation, and staging.
 
-### Catalogs
+## Catalogs
 
 Before you can successfully plan a workflow, you need to have catalogs, which explain to Pegasus how to resolve the logical names into physical ones, and also sets up any site-specific configuration information. There are three catalogs to consider:
 
@@ -601,7 +601,7 @@ Before you can successfully plan a workflow, you need to have catalogs, which ex
 2. Site Catalog
 3. Replica Catalog
 
-#### Transformation Catalog (TC)
+### Transformation Catalog (TC)
 
 Full documentation on the TC is available in the [Pegasus documentation](https://pegasus.isi.edu/documentation/transformation.php). Here we will provide a brief overview.
 
@@ -647,7 +647,7 @@ If an entry is missing, or the file is not in the correct format, Pegasus will t
 
 In addition to the CyberShake jobs, a few Pegasus jobs also have entries in the TC, such as pegasus::mpiexec and pegasus::transfer. This provides a way to specify custom wrappers or configuration for these internal Pegasus jobs.
 
-#### Site Catalog (SC)
+### Site Catalog (SC)
 
 Full documentation of the Site Catalog is available in [the Pegasus documentation](https://pegasus.isi.edu/documentation/site.php).
 
@@ -697,7 +697,7 @@ For both systems, we specify directory paths + GridFTP servers for shared-scratc
 
 Every computational resource you wish to run on, and every site listed in the TC, must have an entry in the SC. There are several versions of the SC on shock, but the current one is at /home/scec-02/cybershk/runs/config/sites.xml.full.
 
-#### Replica Catalog (RC)
+### Replica Catalog (RC)
 
 Full documentation available at [the Pegasus documentation](https://pegasus.isi.edu/documentation/replica.php).
 
@@ -741,7 +741,7 @@ The first entry is for SGTs, then follow the LF entries, then the BB entries. [0
 
 Pegasus knows to use this file because we point to it in the properties file, described next.
 
-### Properties file
+## Properties file
 
 The properties file is a key input to the planning stage. It specifies how to access the SC, TC, and RC, and also provides other information used in creating and wrapping the workflow tasks. Full documentation is available on [the Pegasus site](https://pegasus.isi.edu/documentation/configuration.php).
 
@@ -860,7 +860,7 @@ pegasus.transfer.threads = 8
 
 The following are custom for different properties files:
 
-#### full properties file
+### full properties file
 
 Cleanup scope and X509 user proxy (Scott's on XSEDE) are used:
 
@@ -869,7 +869,7 @@ pegasus.file.cleanup.scope = fullahead
 pegasus.local.env=X509_USER_PROXY=/tmp/x509up_u456264
 ```
 
-#### sgt properties file
+### sgt properties file
 
 Cleanup scope, X509 user proxy (Scott's on XSEDE), and additional sites added to transfers:
 
@@ -883,7 +883,7 @@ pegasus.transfer.stageout.thirdparty.sites = ranger,kraken,stampede,bluewaters,t
 pegasus.transfer.*.thirdparty.remote = ranger,kraken,stampede,bluewaters,titan
 ```
 
-#### bluewaters properties file
+### bluewaters properties file
 
 X509 proxy (Scott's on Blue Waters), how the cache file is used with the RC, other sites:
 
@@ -899,11 +899,11 @@ pegasus.transfer.inter.thirdparty.sites = hpc,mercury,shock,sdsc,abe,ranger,stam
 2. RC, TC, SC catalog locations are changed
 3. Different grid certificates need to be used
 
-### Scripts
+## Scripts
 
 As in the Create stage, we run bash scripts which wrap the pegasus-plan command.
 
-#### SGT workflow
+### SGT workflow
 
 **Purpose:** To plan an SGT-only workflow.
 
@@ -939,7 +939,7 @@ Example: ./plan_sgt.sh USC 1359 stampede
 
 **Output files:** DAG files.
 
-#### PP workflow
+### PP workflow
 
 **Purpose:** To plan an PP-only workflow.
 
@@ -974,7 +974,7 @@ Example: ./plan_pp.sh USC 135 abe scottcal scottcal@usc.edu
 
 **Output files:** DAG files.
 
-#### Stochastic workflow
+### Stochastic workflow
 
 **Purpose:** To plan an stochastic-only workflow.
 
@@ -1009,7 +1009,7 @@ Example: ./plan_stoch.sh USC 135 abe
 
 **Output files:** DAG files.
 
-#### Integrated workflow
+### Integrated workflow
 
 **Purpose:** To plan a full CyberShake workflow.
 
@@ -1044,11 +1044,11 @@ Example: ./plan_full.sh USC 2494 stampede
 
 **Output files:** DAG files.
 
-## Run
+# Run
 
 The final step of workflow preparation is to run the workflow. This takes the planned workflow, containing Condor DAG and submit scripts, and submits it to Condor to manage the real-time execution. After running the workflow, jobs will appear in the Condor queue and can be monitored (see CyberShake Workflow Monitoring for details). This can be either the initial submission of a workflow, or a restart if there has been a failure.
 
-### SGT Workflow
+## SGT Workflow
 
 **Purpose:** To run an SGT workflow.
 
@@ -1083,7 +1083,7 @@ Example: ./run_sgt.sh USC 2494
 
 **Output files:** None.
 
-### PP Workflow
+## PP Workflow
 
 **Purpose:** To run a PP workflow.
 
@@ -1118,7 +1118,7 @@ Example: ./run_pp.sh USC 2494
 
 **Output files:** None.
 
-### Stochastic Workflow
+## Stochastic Workflow
 
 **Purpose:** To run a stochastic post-processing workflow.
 
@@ -1153,7 +1153,7 @@ Example: ./run_stoch.sh USC 2494
 
 **Output files:** None.
 
-### Integrated Workflow
+## Integrated Workflow
 
 **Purpose:** To run an integrated (SGT + PP) workflow.
 
@@ -1188,11 +1188,11 @@ Example: ./run_full.sh USC 2494
 
 **Output files:** None.
 
-## Typical invocation
+# Typical invocation
 
 Below are typical invocations for a few common use cases. Note that if you're running using an RSQSim ERF, you should include -bbox in the SGT arguments.
 
-### SGT followed by PP workflow
+## SGT followed by PP workflow
 
 This is for a site with our currently most frequently used parameters (velocity model CVM-S5, ERF ID 36, rupture variation scenario ID 6 for uniform spacing, SGT ID 8 for AWP GPU, frequency 1.0 Hz, filter frequency 2.0 Hz, moment.usc.edu as the run server, separate MD5 sums so we don't exceed bin 5 queue times on Titan, DirectSynth for the post-processing, calculate durations, non-blocking MD5 sum checks in the post-processing, calculate RotD50, use moment.usc.edu as the run server)
 
@@ -1205,7 +1205,7 @@ This is for a site with our currently most frequently used parameters (velocity 
 ./run_pp.sh <site> <run_id>
 ```
 
-### Integrated workflow
+## Integrated workflow
 
 This is for a site with our currently most frequently used parameters (velocity model CVM-S5, ERF ID 36, rupture variation scenario ID 6 for uniform spacing, SGT ID 8 for AWP GPU, frequency 1.0 Hz, filter frequency 2.0 Hz, moment.usc.edu as the run server, separate MD5 sums so we don't exceed bin 5 queue times on Titan, DirectSynth for the post-processing, calculate durations, non-blocking MD5 sum checks in the post-processing, calculate RotD50). We specify the SGT and PP site, but it's not required.
 
@@ -1215,7 +1215,7 @@ This is for a site with our currently most frequently used parameters (velocity 
 ./run_full.sh <site> <run ID>
 ```
 
-## X509 certificates
+# X509 certificates
 
 When using GRAM, GridFTP, or Globus Online, X509 proxies are used to authenticate. The idea is that once a user logs into a resource, the user can obtain a 'proxy', which the user can present instead of a password or SSH key to authenticate themselves to a remote system. These proxies are generated from certificates; the key difference is that the proxies are only valid for a limited period of time, so even if they're compromised they do not lead to permanent access to the system. Since X509 certificates are built on trust chains, any system which authenticates using your X509 proxy must ultimately trust the entity which signed your proxy.
 
@@ -1234,11 +1234,11 @@ grid-proxy-info -f <proxy path>
 
 Check the 'timeleft' field to make sure it is not 00:00:00. For CyberShake production runs, we have a cronjob which checks certificates every hour and emails Scott if any have <24 hours left. Note that on Titan the longest duration proxy they will issue is 72 hours. On Stampede2 and Blue Waters, it's about 11 days. If suddenly jobs stop working, or file transfers fail, checking certificate validity is a good place to start.
 
-## Pegasus-MPI-Cluster
+# Pegasus-MPI-Cluster
 
-## Additional Workflow Jobs
+# Additional Workflow Jobs
 
-## Run Manager
+# Run Manager
 
 The Run Manager is a collection of python scripts which wrap database commands used to query or modify the status of a CyberShake run. They are used both in create/plan/run scripts, and also in the Run Manager website. The Run Manager also enforces a state transition table, documented [here](http://northridge.usc.edu/cybershake/status/notes.html). These scripts are rarely called directly, but are used extensively in the create/plan/run scripts. These scripts include:
 
